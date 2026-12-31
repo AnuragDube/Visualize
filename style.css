@@ -460,10 +460,120 @@ small {
   padding: 8px clamp(12px, 2vw, 24px);
   border-radius: 10px;
 }
-.assistant summary small {
-  display: inline-block;
-  margin-left: 8px;
-  font-weight: 400;
+.report-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 27vw, 420px);
+  gap: 3vw;
+  width: min(94%, 1560px);
+  margin: 32px auto 90px;
+  align-items: start;
+}
+.report-layout main {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+.assistant[open] {
+  position: sticky;
+  inset: 16px auto auto;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: min(790px, calc(100dvh - 130px));
+  max-height: none;
+  max-width: none;
+  padding: 0 16px;
+  background: #f3faf8;
+}
+.chat-launch,
+.chat-close {
+  display: none;
+}
+.chat-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+.chat-heading .logo {
+  font-size: 20px;
+  letter-spacing: -0.5px;
+}
+.chat-body {
+  overflow: auto;
+  flex: 1;
+  overscroll-behavior: contain;
+  padding-top: 12px;
+}
+.chat-body small {
+  color: #405566;
+}
+.assistant form {
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+.assistant .suggestions button {
+  text-align: left;
+}
+.assistant article b {
+  display: block;
+  background: #daeee8;
+  padding: 10px 14px;
+  border-radius: 12px 12px 2px 12px;
+  margin-left: 12%;
+  font-weight: 500;
+}
+.assistant article .link {
+  padding: 5px 8px;
+  background: white;
+  border: 1px solid var(--border);
+  margin: 2px;
+  border-radius: 6px;
+}
+.assistant [role="status"]:empty {
+  display: none;
+}
+@media (max-width: 960px) {
+  .report-layout {
+    display: block;
+    width: 90%;
+    margin-top: 20px;
+    padding-bottom: 50px;
+  }
+  .chat-launch {
+    display: flex;
+    position: fixed;
+    z-index: 5;
+    bottom: calc(18px + env(safe-area-inset-bottom));
+    right: 16px;
+    width: 58px;
+    height: 58px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 50%;
+    background: white;
+    border: 2px solid var(--teal);
+    box-shadow: 0 4px 18px #092d3440;
+  }
+  .assistant[open] {
+    position: fixed;
+    inset: auto 0 0;
+    height: 92dvh;
+    max-height: 92dvh;
+    margin: 0 auto;
+    border-radius: 18px 18px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .assistant .chat-close {
+    display: block;
+    font-size: 26px;
+    line-height: 1;
+  }
+  body:has(.assistant:modal) {
+    overflow: hidden;
+  }
 }
 .assistant label {
   font-size: 14px;
@@ -499,10 +609,6 @@ small {
 .assistant button:disabled {
   opacity: 0.6;
   cursor: default;
-}
-.assistant [role="log"] {
-  max-height: 420px;
-  overflow: auto;
 }
 .assistant article {
   border-top: 1px solid #c9e4db;

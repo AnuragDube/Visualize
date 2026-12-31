@@ -69,4 +69,4 @@ export function evidence(report: ReturnType<typeof processFile>) {
   };
 }
 export const summaryQuestion =
-  "In three short sentences describe early performance, latest revenue and profit in exact rupees, and uncertainties. Mention missing accounts and suspicious units when applicable. Do not describe a rebound or decline across suspect years.";
+  "Tell the company story in three short sentences without any digits, amounts or dates. How did it start? How is it doing now? What should I double-check? Put supporting filing IDs in ids only.";

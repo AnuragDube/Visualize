@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { evidence, summaryQuestion } from "./ai";
 import type { Entry, processFile } from "./engine";
 type Turn = { question: string; answer: string; ids: string[] };
@@ -15,6 +15,18 @@ export default function Assistant({
   const [error, setError] = useState("");
   const [consent, setConsent] = useState(false);
   const log = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const narrow = window.matchMedia("(max-width: 960px)");
+    function sync() {
+      const chat = panel.current!;
+      chat.close();
+      if (!narrow.matches) chat.open = true;
+    }
+    sync();
+    narrow.addEventListener("change", sync);
+    return () => narrow.removeEventListener("change", sync);
+  }, []);
   async function send(q: string) {
     if (!consent || busy || !q.trim()) return;
     setBusy(true);
@@ -61,88 +73,122 @@ export default function Assistant({
     }
   }
   return (
-    <details className="assistant">
-      <summary>
-        ✦ Ask about these filings <small>AI summary & chat · Groq</small>
-      </summary>
-      <p>Check answers against the source filings. AI can make mistakes.</p>
-      <label>
-        <input
-          type="checkbox"
-          checked={consent}
-          disabled={busy}
-          onChange={(e) => setConsent(e.target.checked)}
-        />{" "}
-        Allow sending filing details (including names and amounts), quality
-        notes, my question and up to three previous exchanges to Groq for this
-        report.
-      </label>
-      <div ref={log} role="log">
-        {history.map((turn, i) => (
-          <article key={i}>
-            <b>
-              {turn.question === summaryQuestion ? "AI summary" : turn.question}
-            </b>
-            <p>{turn.answer}</p>
-            {turn.ids.map((id) => (
-              <button
-                className="link"
-                key={id}
-                onClick={() =>
-                  inspect(report.events.filter((e) => e.id === id))
-                }
-              >
-                {id} ↗
-              </button>
-            ))}
-          </article>
-        ))}
-      </div>
-      <div className="suggestions">
-        {[
-          summaryQuestion,
-          "What changed in the revised accounts?",
-          "What needs verification?",
-        ].map((q) => (
-          <button
-            key={q}
-            className="outline"
-            disabled={busy || !consent}
-            onClick={() => send(q)}
-          >
-            {q === summaryQuestion ? "Summarize with AI" : q}
-          </button>
-        ))}
-      </div>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          send(question);
+    <>
+      <button
+        className="chat-launch logo"
+        aria-label="Open Visualize chat"
+        aria-haspopup="dialog"
+        onClick={() => panel.current?.showModal()}
+      >
+        <i />
+      </button>
+      <dialog
+        ref={panel}
+        className="assistant"
+        aria-label="Visualize chat"
+        onCancel={(e) => {
+          if (!panel.current?.matches(":modal")) e.preventDefault();
         }}
       >
-        <input
-          aria-label="Ask about the filings"
-          placeholder="Ask about a year, figure or event…"
-          maxLength={600}
-          value={question}
-          disabled={busy}
-          onChange={(e) => setQuestion(e.target.value)}
-        />
-        <button disabled={busy || !consent || !question.trim()}>Ask ↑</button>
-      </form>
-      <div role="status">{busy ? "Reading filings…" : error}</div>
-      {history.length > 0 && (
-        <button
-          disabled={busy}
-          className="link"
-          onClick={() => {
-            setHistory([]);
-            setError("");
+        <div className="chat-heading">
+          <strong className="logo">
+            <i />
+            Visualize chat
+          </strong>
+          <button
+            className="link chat-close"
+            aria-label="Close chat"
+            onClick={() => panel.current?.close()}
+          >
+            ×
+          </button>
+        </div>
+        <div className="chat-body" ref={log}>
+          <small>AI can make mistakes. Check the linked filings.</small>
+          {history.length === 0 && <h3>What would you like to know?</h3>}
+          <label>
+            <input
+              type="checkbox"
+              checked={consent}
+              disabled={busy}
+              onChange={(e) => setConsent(e.target.checked)}
+            />{" "}
+            Allow sending filing details (including names and amounts), quality
+            notes, my question and up to three previous exchanges to Groq for
+            this report.
+          </label>
+          <div role="log" aria-label="Chat history">
+            {history.map((turn, i) => (
+              <article key={i}>
+                <b>
+                  {turn.question === summaryQuestion
+                    ? "AI summary"
+                    : turn.question}
+                </b>
+                <p>{turn.answer}</p>
+                {turn.ids.map((id) => (
+                  <button
+                    className="link"
+                    key={id}
+                    onClick={() =>
+                      inspect(report.events.filter((e) => e.id === id))
+                    }
+                  >
+                    {id} ↗
+                  </button>
+                ))}
+              </article>
+            ))}
+          </div>
+          {!history.length && (
+            <div className="suggestions">
+              {[
+                summaryQuestion,
+                "What changed in the revised accounts?",
+                "What needs verification?",
+              ].map((q) => (
+                <button
+                  key={q}
+                  className="outline"
+                  disabled={busy || !consent}
+                  onClick={() => send(q)}
+                >
+                  {q === summaryQuestion ? "Summarize with AI" : q}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            send(question);
           }}
         >
-          Clear chat
-        </button>
-      )}
-    </details>
+          <input
+            aria-label="Ask about the filings"
+            placeholder="Ask about the company…"
+            maxLength={600}
+            value={question}
+            disabled={busy}
+            onChange={(e) => setQuestion(e.target.value)}
+          />
+          <button disabled={busy || !consent || !question.trim()}>Ask ↑</button>
+        </form>
+        <div role="status">{busy ? "Reading filings…" : error}</div>
+        {history.length > 0 && (
+          <button
+            disabled={busy}
+            className="link"
+            onClick={() => {
+              setHistory([]);
+              setError("");
+            }}
+          >
+            Clear chat
+          </button>
+        )}
+      </dialog>
+    </>
   );
 }

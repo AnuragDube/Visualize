@@ -225,7 +225,9 @@ function App() {
             <button disabled={busy} onClick={() => input.current?.click()}>
               Choose file
             </button>
-            <small>Up to 5 MB · Local analysis. Sharing with AI is optional.</small>
+            <small>
+              Up to 5 MB · Local analysis. Sharing with AI is optional.
+            </small>
           </section>
           <section className="sample">
             <img src="./factory.svg" alt="" />
@@ -407,210 +409,213 @@ function Story({
           Download JSON ↓
         </button>
       </header>
-      <main id="Story">
-        <button className="link" onClick={back}>
-          ← Open another file
-        </button>
-        <small>
-          {" "}
-          {file.name} · {events.length} of {entries.length} filings included
-        </small>
-        <h1>{company}</h1>
-        <div>
-          {incorporation &&
-            "Incorporation filed " + date(incorporation) + " · "}
-          {rows.length > 0 &&
-            "FY " + fy(rows[0].year) + " to " + fy(rows.at(-1)!.year)}
-        </div>
-        <h2>{headline}</h2>
-        {summary && <p className="story-summary">{summary}</p>}
-        {last && (
-          <>
-            <div>
-              FY {fy(latest!.year)} · {links([last])}
-            </div>
-            <div className="metrics">
-              {[
-                ["Revenue", amount(last.revenue)],
-                ["Profit", amount(last.profit)],
-                ["Margin", margin(last)],
-              ].map(([label, value]) => (
-                <div key={label}>
-                  {label}
-                  <strong>{value}</strong>
-                </div>
-              ))}
-            </div>
-          </>
-        )}
-        <a className="warning" href="#Dataquality">
-          {warning.length > 0
-            ? "⚠ Verify " +
-              warning.map((r) => "FY " + fy(r.year)).join(", ") +
-              " units before comparing years. "
-            : ""}
-          {unresolved.length} items to review →
-        </a>
-        <Assistant report={report} inspect={inspect} />
-        <section id="Financials">
-          {row ? (
+      <div className="report-layout">
+        <main id="Story">
+          <button className="link" onClick={back}>
+            ← Open another file
+          </button>
+          <small>
+            {" "}
+            {file.name} · {events.length} of {entries.length} filings included
+          </small>
+          <h1>{company}</h1>
+          <div>
+            {incorporation &&
+              "Incorporation filed " + date(incorporation) + " · "}
+            {rows.length > 0 &&
+              "FY " + fy(rows[0].year) + " to " + fy(rows.at(-1)!.year)}
+          </div>
+          <h2>{headline}</h2>
+          {summary && <p className="story-summary">{summary}</p>}
+          {last && (
             <>
-              <div className="scroll">
-                <div style={{ minWidth: Math.max(280, rows.length * 32) }}>
-                  {(["revenue", "profit"] as const).map((field) => (
-                    <Chart
-                      key={field}
-                      rows={rows}
-                      field={field}
-                      select={setSelected}
-                    />
-                  ))}
-                </div>
+              <div>
+                FY {fy(latest!.year)} · {links([last])}
               </div>
-              <p>
-                — Missing or unresolved · ⚠ Unusual as reported ·{" "}
-                {available.length} of {rows.length} years available
-              </p>
-              <select
-                aria-label="Financial year"
-                value={selected}
-                onChange={(e) => setSelected(Number(e.target.value))}
-              >
-                {rows.map((r, i) => (
-                  <option key={i} value={i}>
-                    FY {fy(r.year)}
-                  </option>
-                ))}
-              </select>{" "}
-              {links(row.versions)}
-              <p>
-                {row.source ? (
-                  <>
-                    {amount(row.source.revenue)} revenue ·{" "}
-                    {amount(row.source.profit)} profit · {margin(row.source)}{" "}
-                    margin. {row.flag ? "⚠ Verify reported unit. " : ""}
-                    {row.source.status === "Revised"
-                      ? "Revised accounts. "
-                      : ""}
-                    {previous?.source?.revenue && !previous.flag && !row.flag
-                      ? "Revenue change " +
-                        (
-                          (row.source.revenue! / previous.source.revenue - 1) *
-                          100
-                        ).toFixed(1) +
-                        "%"
-                      : "Annual comparison unavailable."}
-                  </>
-                ) : (
-                  "No confirmed figures for this year."
-                )}
-              </p>
-              <details>
-                <summary>Compare statements in INR</summary>
-                {rows.map((r) => (
-                  <div className="record" key={r.year}>
-                    FY {fy(r.year)} {r.flag && "⚠"} {links(r.versions)}
-                    <br />
-                    {r.source
-                      ? "Revenue ₹" +
-                        number(r.source.revenue!) +
-                        " · Profit ₹" +
-                        number(r.source.profit!) +
-                        " · " +
-                        r.source.status
-                      : "Unavailable"}
+              <div className="metrics">
+                {[
+                  ["Revenue", amount(last.revenue)],
+                  ["Profit", amount(last.profit)],
+                  ["Margin", margin(last)],
+                ].map(([label, value]) => (
+                  <div key={label}>
+                    {label}
+                    <strong>{value}</strong>
                   </div>
                 ))}
-              </details>
+              </div>
             </>
-          ) : (
-            <p>No comparable accounts available.</p>
           )}
-        </section>
-        <section id="Timeline">
-          <h2>Filing timeline</h2>
-          {events.slice(0, limit).map((e, i) => (
-            <React.Fragment key={e.index}>
-              {events[i - 1]?.date?.slice(0, 4) !== e.date!.slice(0, 4) && (
-                <h3>{e.date!.slice(0, 4)}</h3>
-              )}
-              <div className="record">
-                <small>{date(e)}</small> <b>{e.raw.form}</b> {links([e])}
-                <div>{describe(e)}</div>
-                {unresolved
-                  .filter((issue) => issue.entries.includes(e))
-                  .map((issue) => (
-                    <small key={issue.message}>⚠ {issue.message}</small>
-                  ))}
-              </div>
-            </React.Fragment>
-          ))}
-          {events.length > limit && (
-            <button onClick={() => setLimit(limit + 30)}>More events</button>
-          )}
-        </section>
-        <section id="Dataquality">
-          <h2>Data quality</h2>
-          {rows
-            .filter((r) => r.source?.status === "Revised")
-            .map((r) => (
-              <Revision key={r.year} versions={r.versions} />
-            ))}
-          {[false, true].map((done) => (
-            <details key={String(done)} open={!done}>
-              <summary>
-                {done ? "Handled" : "Needs review"} ·{" "}
-                {issues.filter((i) => i.resolved === done).length}
-              </summary>
-              {issues
-                .filter((i) => i.resolved === done)
-                .map((issue, i) => (
-                  <div key={i} className="record">
-                    {issue.message} {links(issue.entries)}
+          <a className="warning" href="#Dataquality">
+            {warning.length > 0
+              ? "⚠ Verify " +
+                warning.map((r) => "FY " + fy(r.year)).join(", ") +
+                " units before comparing years. "
+              : ""}
+            {unresolved.length} items to review →
+          </a>
+          <section id="Financials">
+            {row ? (
+              <>
+                <div className="scroll">
+                  <div style={{ minWidth: Math.max(280, rows.length * 32) }}>
+                    {(["revenue", "profit"] as const).map((field) => (
+                      <Chart
+                        key={field}
+                        rows={rows}
+                        field={field}
+                        select={setSelected}
+                      />
+                    ))}
                   </div>
-                ))}
-            </details>
-          ))}
-        </section>
-        <section id="Sources">
-          <h2>Original filings</h2>
-          <input
-            type="search"
-            placeholder="Find by filing ID"
-            aria-label="Find by filing ID"
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setLimit(30);
-            }}
-          />
-          {!matches.length && <p>No matching IDs.</p>}
-          {matches.slice(0, limit).map((e) => (
-            <div className="record" key={e.index}>
-              {links([e])} {typeof e.raw?.form === "string" && e.raw.form} ·{" "}
-              {e.date} · {e.status}
-            </div>
-          ))}
-          {matches.length > limit && (
-            <button onClick={() => setLimit(limit + 30)}>More filings</button>
-          )}
-        </section>
-        <dialog ref={dialog}>
-          <button onClick={() => dialog.current?.close()}>Close ×</button>
-          {sources.map((e) => (
-            <article key={e.index}>
-              <h3>
-                {e.id} · {e.status}
-              </h3>
-              {e.revenue !== undefined && (
+                </div>
                 <p>
-                  Revenue ₹{number(e.revenue)} · Profit ₹{number(e.profit!)}
+                  — Missing or unresolved · ⚠ Unusual as reported ·{" "}
+                  {available.length} of {rows.length} years available
                 </p>
-              )}
-              <pre>{JSON.stringify(e.raw, null, 2)}</pre>
-            </article>
-          ))}
-        </dialog>
-      </main>
+                <select
+                  aria-label="Financial year"
+                  value={selected}
+                  onChange={(e) => setSelected(Number(e.target.value))}
+                >
+                  {rows.map((r, i) => (
+                    <option key={i} value={i}>
+                      FY {fy(r.year)}
+                    </option>
+                  ))}
+                </select>{" "}
+                {links(row.versions)}
+                <p>
+                  {row.source ? (
+                    <>
+                      {amount(row.source.revenue)} revenue ·{" "}
+                      {amount(row.source.profit)} profit · {margin(row.source)}{" "}
+                      margin. {row.flag ? "⚠ Verify reported unit. " : ""}
+                      {row.source.status === "Revised"
+                        ? "Revised accounts. "
+                        : ""}
+                      {previous?.source?.revenue && !previous.flag && !row.flag
+                        ? "Revenue change " +
+                          (
+                            (row.source.revenue! / previous.source.revenue -
+                              1) *
+                            100
+                          ).toFixed(1) +
+                          "%"
+                        : "Annual comparison unavailable."}
+                    </>
+                  ) : (
+                    "No confirmed figures for this year."
+                  )}
+                </p>
+                <details>
+                  <summary>Compare statements in INR</summary>
+                  {rows.map((r) => (
+                    <div className="record" key={r.year}>
+                      FY {fy(r.year)} {r.flag && "⚠"} {links(r.versions)}
+                      <br />
+                      {r.source
+                        ? "Revenue ₹" +
+                          number(r.source.revenue!) +
+                          " · Profit ₹" +
+                          number(r.source.profit!) +
+                          " · " +
+                          r.source.status
+                        : "Unavailable"}
+                    </div>
+                  ))}
+                </details>
+              </>
+            ) : (
+              <p>No comparable accounts available.</p>
+            )}
+          </section>
+          <section id="Timeline">
+            <h2>Filing timeline</h2>
+            {events.slice(0, limit).map((e, i) => (
+              <React.Fragment key={e.index}>
+                {events[i - 1]?.date?.slice(0, 4) !== e.date!.slice(0, 4) && (
+                  <h3>{e.date!.slice(0, 4)}</h3>
+                )}
+                <div className="record">
+                  <small>{date(e)}</small> <b>{e.raw.form}</b> {links([e])}
+                  <div>{describe(e)}</div>
+                  {unresolved
+                    .filter((issue) => issue.entries.includes(e))
+                    .map((issue) => (
+                      <small key={issue.message}>⚠ {issue.message}</small>
+                    ))}
+                </div>
+              </React.Fragment>
+            ))}
+            {events.length > limit && (
+              <button onClick={() => setLimit(limit + 30)}>More events</button>
+            )}
+          </section>
+          <section id="Dataquality">
+            <h2>Data quality</h2>
+            {rows
+              .filter((r) => r.source?.status === "Revised")
+              .map((r) => (
+                <Revision key={r.year} versions={r.versions} />
+              ))}
+            {[false, true].map((done) => (
+              <details key={String(done)} open={!done}>
+                <summary>
+                  {done ? "Handled" : "Needs review"} ·{" "}
+                  {issues.filter((i) => i.resolved === done).length}
+                </summary>
+                {issues
+                  .filter((i) => i.resolved === done)
+                  .map((issue, i) => (
+                    <div key={i} className="record">
+                      {issue.message} {links(issue.entries)}
+                    </div>
+                  ))}
+              </details>
+            ))}
+          </section>
+          <section id="Sources">
+            <h2>Original filings</h2>
+            <input
+              type="search"
+              placeholder="Find by filing ID"
+              aria-label="Find by filing ID"
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setLimit(30);
+              }}
+            />
+            {!matches.length && <p>No matching IDs.</p>}
+            {matches.slice(0, limit).map((e) => (
+              <div className="record" key={e.index}>
+                {links([e])} {typeof e.raw?.form === "string" && e.raw.form} ·{" "}
+                {e.date} · {e.status}
+              </div>
+            ))}
+            {matches.length > limit && (
+              <button onClick={() => setLimit(limit + 30)}>More filings</button>
+            )}
+          </section>
+          <dialog ref={dialog}>
+            <button onClick={() => dialog.current?.close()}>Close ×</button>
+            {sources.map((e) => (
+              <article key={e.index}>
+                <h3>
+                  {e.id} · {e.status}
+                </h3>
+                {e.revenue !== undefined && (
+                  <p>
+                    Revenue ₹{number(e.revenue)} · Profit ₹{number(e.profit!)}
+                  </p>
+                )}
+                <pre>{JSON.stringify(e.raw, null, 2)}</pre>
+              </article>
+            ))}
+          </dialog>
+        </main>
+        <Assistant report={report} inspect={inspect} />
+      </div>
     </>
   );
 }
