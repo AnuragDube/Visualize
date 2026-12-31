@@ -5,6 +5,7 @@ export default defineConfig({
   plugins: [
     {
       name: "sample",
+      apply: "build",
       async buildStart() {
         const { readFileSync } = await import("node:fs");
         if (this.meta.watchMode === false)
