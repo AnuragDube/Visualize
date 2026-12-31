@@ -12,7 +12,7 @@ Open Ask about these filings and opt in. Each request includes included filings 
 
 ## Run locally
 
-Use Node 24. Run `npm ci`, then `npm run dev`. Run `npm test` for Vitest and `npm run build` for static output in dist. For GitHub Pages choose GitHub Actions as the Pages source and run Publish Visualize on main.
+Use Node 24. Run `npm ci`, then `npm run dev`. Run `npm test` for Vitest and `npm run build` for static output in dist. GitHub Actions runs both checks on every push to main.
 
 ## From record to story
 
