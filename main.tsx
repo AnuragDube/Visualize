@@ -25,6 +25,94 @@ const date = (e: Entry) =>
   });
 const margin = (e?: Entry) =>
   e?.revenue ? ((e.profit! / e.revenue) * 100).toFixed(1) + "%" : "Unavailable";
+export function storyText(rows: Report["rows"]) {
+  const known = rows.flatMap((r) => (r.source ? [r.source] : []));
+  if (!known.length) return ["Company events from the available filings", ""];
+  const first = known[0],
+    last = known.at(-1)!;
+  const result = (e: Entry) =>
+    e.profit === 0
+      ? "broke even"
+      : (e.profit! < 0 ? "lost " : "earned ") + amount(Math.abs(e.profit!));
+  const firstGain = known.find((e) => e.profit! > 0);
+  const headline =
+    first.profit! < 0 && firstGain
+      ? `After losing ${amount(-first.profit!)} in FY ${fy(first.year!)}, the company first reported a profit in FY ${fy(firstGain.year!)}.`
+      : `The company ${result(first)} in FY ${fy(first.year!)}.`;
+  const loss = known.find(
+    (e) => e.profit! < 0 && firstGain && e.year! > firstGain.year!,
+  );
+  const recovery =
+    loss && known.find((e) => e.year! > loss.year! && e.profit! > 0);
+  const gap = rows.find((r) => !r.source && !r.versions.length);
+  const sentences = [];
+  if (loss && loss !== last)
+    sentences.push(`It lost ${amount(-loss.profit!)} in FY ${fy(loss.year!)}.`);
+  if (gap) sentences.push(`FY ${fy(gap.year)} accounts are missing.`);
+  if (recovery)
+    sentences.push(
+      `By FY ${fy(recovery.year!)}, it was profitable again, earning ${amount(recovery.profit)}.`,
+    );
+  if (
+    last !== first &&
+    recovery !== last &&
+    !(first.profit! < 0 && firstGain === last)
+  )
+    sentences.push(
+      `In FY ${fy(last.year!)}, it reported ${amount(last.revenue)} in revenue and ${last.profit! < 0 ? "a loss of " : "a profit of "}${amount(Math.abs(last.profit!))}.`,
+    );
+  return [headline, sentences.join(" ")];
+}
+
+function Revision({ versions }: { versions: Entry[] }) {
+  const revised = versions.at(-1)!;
+  const original = versions[0];
+  const change = (n: number) =>
+    n === 0 ? "unchanged" : (n > 0 ? "up " : "down ") + amount(Math.abs(n));
+  return (
+    <article className="revision">
+      <h3>FY {fy(revised.year!)} · Revised accounts</h3>
+      <p>
+        Revenue {change(revised.revenue! - original.revenue!)} · Profit{" "}
+        {change(revised.profit! - original.profit!)}
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>FY {fy(revised.year!)}</th>
+            <th>
+              Original
+              <br />
+              <small>{original.id}</small>
+            </th>
+            <th>
+              Revised · used
+              <br />
+              <small>{revised.id}</small>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Filed</th>
+            <td>{date(original)}</td>
+            <td>{date(revised)}</td>
+          </tr>
+          <tr>
+            <th scope="row">Revenue</th>
+            <td>{amount(original.revenue)}</td>
+            <td>{amount(revised.revenue)}</td>
+          </tr>
+          <tr>
+            <th scope="row">Profit</th>
+            <td>{amount(original.profit)}</td>
+            <td>{amount(revised.profit)}</td>
+          </tr>
+        </tbody>
+      </table>
+    </article>
+  );
+}
 function download(file: File) {
   const link = document.createElement("a");
   link.href = URL.createObjectURL(file);
@@ -280,8 +368,7 @@ function Story({
     dialog.current?.showModal();
   }
   const available = rows.filter((r) => r.source);
-  const first = available[0],
-    latest = available.at(-1),
+  const latest = available.at(-1),
     last = latest?.source;
   const incorporation = events.find((e) => e.raw.form === "Incorporation");
   const warning = rows.filter((r) => r.flag);
@@ -301,10 +388,7 @@ function Story({
         {list.length > 4 ? " + more" : ""} ↗
       </button>
     );
-  const turnaround =
-    first &&
-    first.source!.profit! < 0 &&
-    rows.find((r) => r.source && r.source.profit! > 0);
+  const [headline, summary] = storyText(rows);
   return (
     <>
       <header>
@@ -337,20 +421,8 @@ function Story({
           {rows.length > 0 &&
             "FY " + fy(rows[0].year) + " to " + fy(rows.at(-1)!.year)}
         </div>
-        <h2>
-          {turnaround
-            ? "After an initial loss, the first reported profit came in FY " +
-              fy(turnaround.year) +
-              "."
-            : last
-              ? "FY " +
-                fy(latest!.year) +
-                " closed with " +
-                (last.profit! < 0 ? "a loss of " : "a profit of ") +
-                amount(Math.abs(last.profit!)) +
-                "."
-              : "Company events from the available filings"}
-        </h2>
+        <h2>{headline}</h2>
+        {summary && <p className="story-summary">{summary}</p>}
         {last && (
           <>
             <div>
@@ -477,6 +549,11 @@ function Story({
         </section>
         <section id="Dataquality">
           <h2>Data quality</h2>
+          {rows
+            .filter((r) => r.source?.status === "Revised")
+            .map((r) => (
+              <Revision key={r.year} versions={r.versions} />
+            ))}
           {[false, true].map((done) => (
             <details key={String(done)} open={!done}>
               <summary>
@@ -535,4 +612,5 @@ function Story({
     </>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+if (typeof document !== "undefined")
+  createRoot(document.getElementById("root")!).render(<App />);

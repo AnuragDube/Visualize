@@ -419,3 +419,38 @@ small {
     margin-top: 32px;
   }
 }
+.story-summary {
+  max-width: 76ch;
+  line-height: 1.65;
+  color: #34485b;
+}
+.revision {
+  background: #eff9f6;
+  padding: clamp(10px, 2vw, 24px);
+  border-radius: 10px;
+  margin: 16px 0;
+}
+.revision h3 {
+  margin: 0;
+  color: #005850;
+}
+.revision table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(13px, 2vw, 16px);
+}
+.revision :is(th, td) {
+  text-align: right;
+  border-top: 1px solid #bedbd4;
+  padding: 10px 2px;
+}
+.revision th:first-child {
+  width: 38%;
+  text-align: left;
+}
+.revision td:last-child {
+  color: #005850;
+  font-weight: 700;
+}
