@@ -53,3 +53,25 @@ test("accept only known filing IDs and explain rate limits", async () => {
     expect.stringContaining("limit"),
   );
 });
+test("links a quoted latest revenue even when the summary omits its ID", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () =>
+      Response.json({
+        choices: [
+          {
+            message: {
+              content: JSON.stringify({
+                answer: "Revenue ₹11,24,60,000",
+                ids: [],
+              }),
+            },
+          },
+        ],
+      }),
+    ),
+  );
+  expect(await ask(payload, "test")).toHaveProperty("ids", [
+    payload.records.at(-1)!.id,
+  ]);
+});

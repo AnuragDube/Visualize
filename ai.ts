@@ -69,4 +69,4 @@ export function evidence(report: ReturnType<typeof processFile>) {
   };
 }
 export const summaryQuestion =
-  "Summarize the company's turning points, latest results and uncertainties in three short sentences.";
+  "In three short sentences describe early performance, latest revenue and profit in exact rupees, and uncertainties. Mention missing accounts and suspicious units when applicable. Do not describe a rebound or decline across suspect years.";
