@@ -454,3 +454,65 @@ small {
   color: #005850;
   font-weight: 700;
 }
+.assistant {
+  background: #f1f9f7;
+  border: 1px solid #c9e4db;
+  padding: 8px clamp(12px, 2vw, 24px);
+  border-radius: 10px;
+}
+.assistant summary small {
+  display: inline-block;
+  margin-left: 8px;
+  font-weight: 400;
+}
+.assistant label {
+  font-size: 14px;
+  display: block;
+  line-height: 1.6;
+}
+.assistant input[type="checkbox"] {
+  accent-color: var(--teal);
+  width: 17px;
+  height: 17px;
+  vertical-align: middle;
+}
+.assistant form,
+.suggestions {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0;
+}
+.suggestions {
+  flex-wrap: wrap;
+}
+.assistant form input {
+  min-width: 0;
+  flex: 1;
+  cursor: text;
+  padding: 9px;
+  font-weight: 400;
+}
+.assistant button {
+  padding: 9px 12px;
+  font-size: 14px;
+}
+.assistant button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.assistant [role="log"] {
+  max-height: 420px;
+  overflow: auto;
+}
+.assistant article {
+  border-top: 1px solid #c9e4db;
+  padding: 16px 0;
+  margin-top: 12px;
+}
+.assistant article p {
+  white-space: pre-wrap;
+}
+.assistant [role="status"] {
+  color: #923820;
+  margin-bottom: 10px;
+}

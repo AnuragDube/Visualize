@@ -2,6 +2,7 @@ import React, { useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { processFile, fy, type Entry } from "./engine";
 import "./style.css";
+import Assistant from "./Assistant";
 
 type Report = ReturnType<typeof processFile>;
 const number = (n: number) =>
@@ -224,7 +225,7 @@ function App() {
             <button disabled={busy} onClick={() => input.current?.click()}>
               Choose file
             </button>
-            <small>Up to 5 MB · Your file stays in this browser.</small>
+            <small>Up to 5 MB · Local analysis. Sharing with AI is optional.</small>
           </section>
           <section className="sample">
             <img src="./factory.svg" alt="" />
@@ -450,6 +451,7 @@ function Story({
             : ""}
           {unresolved.length} items to review →
         </a>
+        <Assistant report={report} inspect={inspect} />
         <section id="Financials">
           {row ? (
             <>

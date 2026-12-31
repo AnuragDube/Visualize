@@ -1,6 +1,14 @@
 # Visualize
 
-Explore a company’s financial history, review unusual records and download the original JSON. Select **View sample story** or drop a local file on the page. The included company is fictional. Uploaded data stays in browser memory and is discarded when you leave the report.
+Explore a company’s financial history, review unusual records and download the original JSON. Select **View sample story** or drop a local file on the page. The included company is fictional. The report runs locally. Optional AI sends selected filing fields and questions to Groq after consent.
+
+## Optional Groq summary and chat
+
+Create a project-root .env.local containing `GROQ_API_KEY=your_key_here` and restart `npm run dev`. Use a free Groq account and check the limits for openai/gpt-oss-20b. Override with GROQ_MODEL if needed. Keep both variables server-side. Never use a VITE_ prefix for the key.
+
+For a live demo import this repository on Vercel as Vite, set GROQ_API_KEY in project environment settings and redeploy. The api/ask.ts function requires Node. GitHub Pages serves the local report only. For public traffic configure host-level rate limits. The 12 requests/minute in-memory guard resets with each function instance.
+
+Open Ask about these filings and opt in. Each request includes included filings with normalized INR, names, IDs, dates, quality notes, reporting gaps, the question and up to three prior exchanges. The original file is never attached. The server checks response IDs against the submitted evidence. Verify the interpretation using the source buttons. Clear chat resets the displayed conversation. Reports above 200 included records or 12,000 request characters use the local report only.
 
 ## Run locally
 
